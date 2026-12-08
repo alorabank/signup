@@ -13,6 +13,7 @@
 <title>Alora Bank — Open an Account</title>
 <link rel="stylesheet" href="styles.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -115,6 +116,7 @@
         </div>
       </div>
       <div class="form-error" id="form-error"></div>
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAGmsTWhWq6_mVqSKUD" data-callback="onTsToken" data-expired-callback="onTsExpired" style="margin:12px 0"></div>
       <button class="btn" type="submit" id="btn-submit">Confirm &amp; Open Account</button>
     </form>
     <div id="agreement" class="hidden">
@@ -284,7 +286,8 @@
 
     try {
       // 1. Create the auth user (real login, works on any device).
-      var sign = await supa.auth.signUp({ email: v.email, password: v.password });
+      var sign = await supa.auth.signUp({ email: v.email, password: v.password, options: { captchaToken: window.__tsToken } });
+      window.__tsReset();
       if (sign.error) { fail(sign.error.message); return; }
       var user = sign.data.user;
       if (!user) { fail('Could not create the login. Please try again.'); return; }

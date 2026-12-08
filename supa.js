@@ -10,6 +10,20 @@ var SUPABASE_ANON_KEY = "sb_publishable_c1sl1Mw4Y5EMWjkmYSzEow_m5Yowqk0";
 
 window.supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+/* Turnstile CAPTCHA (Supabase Auth): the widget on index.html /
+ * login.html feeds its token here; the auth calls pass
+ * window.__tsToken as options.captchaToken. Tokens are single-use,
+ * so __tsReset clears the holder and resets the widget after every
+ * auth attempt. */
+window.__tsToken = null;
+window.onTsToken = function (t) { window.__tsToken = t; };
+window.onTsExpired = function () { window.__tsToken = null; };
+window.__tsReset = function () {
+  window.__tsToken = null;
+  if (window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }
+};
+
+
 // PWA: register the service worker (all pages load this file).
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
@@ -43,7 +57,9 @@ window.Alora = (function () {
       : '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
     document.getElementById('confirm-title').textContent = ok ? 'Transaction Successful' : 'Transaction Pending';
     document.getElementById('confirm-sub').textContent = ok ? '' : 'Transactions usually take 1-3 business days to be processed.';
-    document.getElementById('confirm-amount').textContent = money(o.amount);
+    var amtEl = document.getElementById('confirm-amount');
+    if (o.headline) { amtEl.textContent = o.headline; amtEl.style.fontSize = '26px'; }
+    else { amtEl.textContent = money(o.amount); amtEl.style.fontSize = ''; }
     var rows = [['From', o.from], ['To', o.to], ['Reference', o.reference], ['Date', o.date]];
     document.getElementById('confirm-details').innerHTML = rows.map(function (r) {
       return '<div class="row"><span>' + r[0] + '</span><strong>' + escapeHtml(r[1]) + '</strong></div>';

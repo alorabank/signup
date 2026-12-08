@@ -13,6 +13,7 @@
 <title>Alora Bank — Sign In</title>
 <link rel="stylesheet" href="styles.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -78,6 +79,7 @@
             <option value="admin">Administrator</option>
           </select>
         </div>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGmsTWhWq6_mVqSKUD" data-callback="onTsToken" data-expired-callback="onTsExpired" style="margin:12px 0"></div>
         <button class="btn-primary" type="submit" id="btn-login">Sign in</button>
         <div class="form-error" id="login-error"></div>
         <div class="or-row">Or</div>
@@ -215,7 +217,8 @@
     btn.disabled = true;
     btn.textContent = 'Signing in…';
     try {
-      var res = await supa.auth.signInWithPassword({ email: email, password: password });
+      var res = await supa.auth.signInWithPassword({ email: email, password: password, options: { captchaToken: window.__tsToken } });
+      window.__tsReset();
       if (res.error) {
         errBox.textContent = res.error.message;
         btn.disabled = false; btn.textContent = 'Sign In';
